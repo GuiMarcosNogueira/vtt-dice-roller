@@ -278,15 +278,27 @@ export default function Home() {
                 muted
               />
 
-              {/* Retículo Alvo para a Bandeja de Dados */}
-              <div className="absolute inset-8 border-2 border-dashed border-amber-500/30 rounded-2xl pointer-events-none flex items-center justify-center">
-                <div className="w-4 h-4 border-t-2 border-l-2 border-amber-400 absolute top-2 left-2" />
-                <div className="w-4 h-4 border-t-2 border-r-2 border-amber-400 absolute top-2 right-2" />
-                <div className="w-4 h-4 border-b-2 border-l-2 border-amber-400 absolute bottom-2 left-2" />
-                <div className="w-4 h-4 border-b-2 border-r-2 border-amber-400 absolute bottom-2 right-2" />
-                <span className="text-[10px] text-amber-300/40 font-mono tracking-widest uppercase">
-                  Área do Dado
-                </span>
+              {/* Retículo e Guia de Enquadramento Zenital */}
+              <div
+                data-testid="zenith-guide"
+                className="absolute inset-8 border-2 border-dashed border-amber-500/30 rounded-2xl pointer-events-none flex flex-col items-center justify-between p-2"
+              >
+                <div className="w-full flex justify-between">
+                  <div className="w-4 h-4 border-t-2 border-l-2 border-amber-400" />
+                  <div className="w-4 h-4 border-t-2 border-r-2 border-amber-400" />
+                </div>
+                <div className="flex flex-col items-center gap-0.5 bg-neutral-950/70 backdrop-blur-sm px-3 py-1 rounded-full border border-amber-500/20 text-center">
+                  <span className="text-[10px] text-amber-300 font-mono tracking-wider uppercase font-semibold">
+                    Área do Dado
+                  </span>
+                  <span className="text-[9px] text-neutral-300">
+                    Posicione a câmera de cima (75° a 90°)
+                  </span>
+                </div>
+                <div className="w-full flex justify-between">
+                  <div className="w-4 h-4 border-b-2 border-l-2 border-amber-400" />
+                  <div className="w-4 h-4 border-b-2 border-r-2 border-amber-400" />
+                </div>
               </div>
 
               {/* Badge de Estado no Topo do Vídeo */}

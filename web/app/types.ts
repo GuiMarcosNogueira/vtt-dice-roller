@@ -43,12 +43,28 @@ export interface VisionModel {
 }
 
 export const SERVER_PROVIDER_ID = "server";
+export const LOCAL_YOLO_PROVIDER_ID = "local_yolo";
+export const HYBRID_PROVIDER_ID = "hybrid";
 
 // Usado quando o backend não responde /api/providers: o padrão do servidor sempre existe
 export const SERVER_PROVIDER: VisionProvider = {
   id: SERVER_PROVIDER_ID,
   name: "Padrão do servidor",
   default_model: "",
+  requires_user_key: false,
+};
+
+export const LOCAL_YOLO_PROVIDER: VisionProvider = {
+  id: LOCAL_YOLO_PROVIDER_ID,
+  name: "Modelo Local Especializado (YOLO)",
+  default_model: "yolo-dice-v1",
+  requires_user_key: false,
+};
+
+export const HYBRID_PROVIDER: VisionProvider = {
+  id: HYBRID_PROVIDER_ID,
+  name: "Modo Híbrido (YOLO + Fallback LLM)",
+  default_model: "hybrid",
   requires_user_key: false,
 };
 

@@ -124,6 +124,16 @@ export function SettingsModal({ settings, onSave, onClose }: SettingsModalProps)
                   </option>
                 ))}
               </select>
+              {formData.visionProvider === "local_yolo" && (
+                <span className="text-[11px] text-amber-300/80 mt-1 block">
+                  Inferência local rápida via ONNX Runtime (sem custo de tokens e sem chave de API).
+                </span>
+              )}
+              {formData.visionProvider === "hybrid" && (
+                <span className="text-[11px] text-amber-300/80 mt-1 block">
+                  Inferência local prioritária com fallback automático para LLM em baixa confiança.
+                </span>
+              )}
               {providersFailed && (
                 <span className="text-[11px] text-rose-300 mt-1 block">
                   Não foi possível carregar a lista de provedores do servidor.

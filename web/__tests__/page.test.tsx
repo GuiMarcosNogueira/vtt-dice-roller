@@ -55,6 +55,8 @@ describe("Home Page Integration Tests", () => {
     expect(screen.getByText("VTT DICE ROLLER")).toBeInTheDocument();
     expect(screen.getByText("Leitor Óptico IA")).toBeInTheDocument();
     expect(screen.getByText("Capturar Dado Agora")).toBeInTheDocument();
+    expect(screen.getByTestId("zenith-guide")).toBeInTheDocument();
+    expect(screen.getByText(/Posicione a câmera de cima/i)).toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByText("VTT Conectado")).toBeInTheDocument();

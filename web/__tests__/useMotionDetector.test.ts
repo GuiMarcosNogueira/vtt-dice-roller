@@ -104,6 +104,27 @@ describe("useMotionDetector hook", () => {
     expect(frame).toContain("data:image/jpeg;base64,");
   });
 
+  it("captures cropped high resolution frame when boundingBox is provided", () => {
+    const { result } = renderHook(() =>
+      useMotionDetector({
+        videoRef: { current: videoEl },
+        isStreaming: true,
+      })
+    );
+
+    let frame: string | null = null;
+    act(() => {
+      frame = result.current.captureHighResFrame({
+        x: 0.2,
+        y: 0.3,
+        width: 0.4,
+        height: 0.4,
+      });
+    });
+
+    expect(frame).toContain("data:image/jpeg;base64,");
+  });
+
   it("returns null if video element is not ready", () => {
     const unreadyVideo = document.createElement("video");
     Object.defineProperty(unreadyVideo, "readyState", { value: 0, configurable: true });

@@ -3,12 +3,14 @@
 import { useState, useRef, useEffect, useCallback, RefObject } from "react";
 import { DetectionState } from "../types";
 import {
+  BoundingBox,
   FRAME_HEIGHT,
   FRAME_WIDTH,
   GLOBAL_CHANGED_RATIO,
   MIN_CHANGED_RATIO,
   blockMeans,
   changedRatio,
+  computeBoundingBox,
   meanDifference,
 } from "../lib/motion";
 
@@ -58,8 +60,8 @@ export function useMotionDetector({
   const animationFrameRef = useRef<number | null>(null);
   const lastCheckTimeRef = useRef<number>(0);
 
-  // Captura quadro em alta resolução do elemento de vídeo
-  const captureHighResFrame = useCallback((): string | null => {
+  // Captura quadro em alta resolução do elemento de vídeo, com suporte a recorte focal
+  const captureHighResFrame = useCallback((boundingBox?: BoundingBox | null): string | null => {
     const video = videoRef.current;
     if (!video || video.readyState < 2) return null;
 
@@ -67,8 +69,26 @@ export function useMotionDetector({
       highResCanvasRef.current = document.createElement("canvas");
     }
     const canvas = highResCanvasRef.current;
-    canvas.width = video.videoWidth || 1280;
-    canvas.height = video.videoHeight || 720;
+    const vWidth = video.videoWidth || 1280;
+    const vHeight = video.videoHeight || 720;
+
+    if (boundingBox) {
+      const sx = Math.round(boundingBox.x * vWidth);
+      const sy = Math.round(boundingBox.y * vHeight);
+      const sWidth = Math.round(boundingBox.width * vWidth);
+      const sHeight = Math.round(boundingBox.height * vHeight);
+
+      canvas.width = sWidth;
+      canvas.height = sHeight;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+
+      ctx.drawImage(video, sx, sy, sWidth, sHeight, 0, 0, sWidth, sHeight);
+      return canvas.toDataURL("image/jpeg", 0.9);
+    }
+
+    canvas.width = vWidth;
+    canvas.height = vHeight;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
@@ -81,11 +101,14 @@ export function useMotionDetector({
   // Disparo manual
   const triggerManualCapture = useCallback(() => {
     setDetectionState("CAPTURING");
-    const frame = captureHighResFrame();
+    const baseline = baselineRef.current;
+    const prev = prevBlocksRef.current;
+    const roi = baseline && prev ? computeBoundingBox(baseline, prev, sensitivity) : null;
+    const frame = captureHighResFrame(roi);
     if (frame && onFrameCaptured) {
       onFrameCaptured(frame);
     }
-  }, [captureHighResFrame, onFrameCaptured, setDetectionState]);
+  }, [captureHighResFrame, onFrameCaptured, setDetectionState, sensitivity]);
 
   // Reset do detector para nova rolagem. A cena de referência é mantida de propósito:
   // é ela que permite saber que o dado foi recolhido em vez de tratar isso como nova rolagem.
@@ -170,7 +193,8 @@ export function useMotionDetector({
                     // A cena assentou diferente da referência: há algo novo para ler.
                     // Marca CAPTURING antes de enviar, para nenhum quadro seguinte repetir.
                     setDetectionState("CAPTURING");
-                    const frame = captureHighResFrame();
+                    const roi = baseline ? computeBoundingBox(baseline, blocks, sensitivity) : null;
+                    const frame = captureHighResFrame(roi);
                     if (frame && onFrameCaptured) {
                       onFrameCaptured(frame);
                     }
