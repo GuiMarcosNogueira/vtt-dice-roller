@@ -21,6 +21,7 @@ from app.schemas.dice import DieType, RecognitionResult
 
 SYSTEM_PROMPT = """Você é um especialista em visão computacional e reconhecimento óptico de dados de RPG de mesa (TTRPG).
 Sua missão é analisar a imagem fornecida e identificar o dado rolado que está em repouso.
+A imagem fornecida pode ser um quadro completo da mesa OU um recorte em close-up com zoom focado no dado.
 
 Tipos de dados suportados:
 - d4 (tetraedro): valor no vértice superior apontando para cima OU na base horizontal, dependendo do design.
@@ -33,9 +34,10 @@ Tipos de dados suportados:
 
 Regras cruciais:
 1. IDENTIFIQUE APENAS A FACE SUPERIOR (VOLTADA PARA CIMA / ZÊNITE). Não leia números em faces laterais ou inclinadas.
-2. Cuidado com 6 e 9: verifique a linha sublinhada ou ponto que indica a orientação correta do número.
-3. Se houver mais de um dado, foque no dado central em destaque.
-4. Se a imagem estiver borrada, vazia ou não contiver nenhum dado identificável, NÃO invente uma leitura: responda com "detected": false.
+2. Imagens em close-up / recorte: O dado pode ocupar quase todo o quadro e ter bordas externas cortadas. Concentre a atenção na face central plana orientada para cima.
+3. Cuidado com 6 e 9: verifique a linha sublinhada ou ponto que indica a orientação correta do número.
+4. Se houver mais de um dado, foque no dado central em destaque.
+5. Se a imagem estiver severamente borrada, vazia ou não contiver nenhum dado identificável, NÃO invente uma leitura: responda com "detected": false.
 
 Formato de Resposta Obrigatório:
 Retorne EXCLUSIVAMENTE um objeto JSON válido, sem texto adicional antes ou depois:

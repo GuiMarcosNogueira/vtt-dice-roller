@@ -8,9 +8,11 @@ from app.providers import get_provider, list_providers
 def test_catalog_contains_server_deepseek_and_openrouter():
     providers = {p.id: p for p in list_providers()}
 
-    assert list(providers) == ["server", "deepseek", "openrouter"]
+    assert list(providers) == ["server", "local_yolo", "hybrid", "deepseek", "openrouter"]
     assert providers["server"].requires_user_key is False
     assert providers["server"].base_url is None
+    assert providers["local_yolo"].requires_user_key is False
+    assert providers["hybrid"].requires_user_key is False
     assert providers["deepseek"].requires_user_key is True
     assert providers["deepseek"].base_url == "https://api.deepseek.com"
     assert providers["deepseek"].default_model == "deepseek-flash"
