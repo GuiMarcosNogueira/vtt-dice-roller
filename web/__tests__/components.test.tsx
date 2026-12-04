@@ -334,6 +334,44 @@ describe("SettingsModal Component", () => {
     fireEvent.click(screen.getByText("✕"));
     expect(onCloseMock).toHaveBeenCalledTimes(2);
   });
+
+  it("supports local_yolo and hybrid providers without requiring an api key", async () => {
+    const onSaveMock = vi.fn();
+    const fetchSpy = vi.spyOn(global, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => [
+        { id: "server", name: "Padrão do servidor", default_model: "", requires_user_key: false },
+        { id: "local_yolo", name: "Modelo Local Especializado (YOLO)", default_model: "yolo-dice-v1", requires_user_key: false },
+        { id: "hybrid", name: "Modo Híbrido (YOLO + Fallback LLM)", default_model: "hybrid", requires_user_key: false },
+      ],
+    } as Response);
+
+    render(
+      <SettingsModal
+        settings={{ ...DEFAULT_SETTINGS, visionProvider: "local_yolo" }}
+        onSave={onSaveMock}
+        onClose={vi.fn()}
+      />
+    );
+
+    expect(screen.queryByPlaceholderText("Cole aqui a sua API key")).not.toBeInTheDocument();
+    expect(screen.getByText(/Inferência local rápida via ONNX Runtime/i)).toBeInTheDocument();
+
+    const hybridOption = await screen.findByRole("option", { name: /Modo Híbrido/i });
+    expect(hybridOption).toBeInTheDocument();
+
+    const providerSelect = screen.getByLabelText("Provedor de IA");
+    fireEvent.change(providerSelect, { target: { value: "hybrid" } });
+
+    expect(screen.queryByPlaceholderText("Cole aqui a sua API key")).not.toBeInTheDocument();
+    expect(screen.getByText(/Inferência local prioritária com fallback automático/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Salvar"));
+    expect(onSaveMock).toHaveBeenCalledWith(
+      expect.objectContaining({ visionProvider: "hybrid" })
+    );
+    fetchSpy.mockRestore();
+  });
 });
 
 describe("RecentRolls Component", () => {

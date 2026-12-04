@@ -12,6 +12,8 @@ class Settings(BaseModel):
     vision_api_key: str = os.getenv("VISION_API_KEY", "")
     vision_model: str = os.getenv("VISION_MODEL", "google/gemini-2.5-flash")
     vision_timeout_seconds: float = float(os.getenv("VISION_TIMEOUT_SECONDS", "30"))
+    yolo_model_path: str = os.getenv("YOLO_MODEL_PATH", "models/yolo_dice.onnx")
+    hybrid_confidence_threshold: float = float(os.getenv("HYBRID_CONFIDENCE_THRESHOLD", "0.85"))
     api_token: str = os.getenv("API_TOKEN", "")
     host: str = os.getenv("HOST", "0.0.0.0")
     port: int = int(os.getenv("PORT", "8000"))

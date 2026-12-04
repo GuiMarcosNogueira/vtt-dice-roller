@@ -153,7 +153,9 @@ def test_missing_key_does_not_contact_provider(upstream):
     assert upstream.calls == []
 
 
-@pytest.mark.parametrize("provider", ["openai", "http://evil.example", "server"])
+@pytest.mark.parametrize(
+    "provider", ["openai", "http://evil.example", "server", "local_yolo", "hybrid"]
+)
 def test_unknown_or_server_provider_does_not_contact_anyone(upstream, provider):
     response = client.get("/api/models", params={"provider": provider}, headers=HEADERS)
 
@@ -183,8 +185,10 @@ def test_providers_endpoint_lists_catalog():
 
     assert response.status_code == 200
     providers = {p["id"]: p for p in response.json()}
-    assert list(providers) == ["server", "deepseek", "openrouter"]
+    assert list(providers) == ["server", "local_yolo", "hybrid", "deepseek", "openrouter"]
     assert providers["server"]["requires_user_key"] is False
+    assert providers["local_yolo"]["requires_user_key"] is False
+    assert providers["hybrid"]["requires_user_key"] is False
     assert providers["deepseek"] == {
         "id": "deepseek",
         "name": "DeepSeek",

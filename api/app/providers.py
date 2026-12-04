@@ -4,6 +4,8 @@ from app.config import settings
 from app.errors import UnknownProviderError
 
 SERVER_PROVIDER_ID = "server"
+LOCAL_YOLO_PROVIDER_ID = "local_yolo"
+HYBRID_PROVIDER_ID = "hybrid"
 
 
 @dataclass(frozen=True)
@@ -16,6 +18,23 @@ class Provider:
     # Parâmetros extras (corpo da requisição) específicos do provedor
     request_extras: dict = field(default_factory=dict)
 
+
+_BUILTIN_PROVIDERS: dict[str, Provider] = {
+    LOCAL_YOLO_PROVIDER_ID: Provider(
+        id=LOCAL_YOLO_PROVIDER_ID,
+        name="Modelo Local Especializado (YOLO)",
+        base_url=None,
+        default_model="yolo-dice-v1",
+        requires_user_key=False,
+    ),
+    HYBRID_PROVIDER_ID: Provider(
+        id=HYBRID_PROVIDER_ID,
+        name="Modo Híbrido (YOLO + Fallback LLM)",
+        base_url=None,
+        default_model="hybrid",
+        requires_user_key=False,
+    ),
+}
 
 # URLs fixas: o usuário escolhe o provedor, nunca o endereço (evita SSRF).
 _USER_KEY_PROVIDERS: dict[str, Provider] = {
@@ -51,13 +70,15 @@ def _server_provider() -> Provider:
 
 
 def list_providers() -> list[Provider]:
-    return [_server_provider(), *_USER_KEY_PROVIDERS.values()]
+    return [_server_provider(), *_BUILTIN_PROVIDERS.values(), *_USER_KEY_PROVIDERS.values()]
 
 
 def get_provider(provider_id: str | None) -> Provider:
     """Resolve o provedor; `None` significa o padrão do servidor."""
     if provider_id is None or provider_id == SERVER_PROVIDER_ID:
         return _server_provider()
+    if provider_id in _BUILTIN_PROVIDERS:
+        return _BUILTIN_PROVIDERS[provider_id]
     try:
         return _USER_KEY_PROVIDERS[provider_id]
     except KeyError:

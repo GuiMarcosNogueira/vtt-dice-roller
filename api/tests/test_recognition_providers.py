@@ -1,6 +1,6 @@
 import logging
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from fastapi.testclient import TestClient
@@ -193,3 +193,78 @@ def test_rejected_server_key_with_explicit_server_provider(server_service):
 
     assert response.status_code == 502
     assert response.json()["detail"]["code"] == "upstream_error"
+
+
+def test_local_yolo_provider_uses_yolo_service_without_key(server_service):
+    with patch(
+        "app.routes.recognition.yolo_service.recognize_dice", new_callable=AsyncMock
+    ) as mock_yolo:
+        mock_yolo.return_value = RecognitionResult(
+            die_type=DieType.D20, value=20, confidence=0.98, raw_explanation="Local YOLO"
+        )
+
+        response = post({"provider": "local_yolo"}, key=None)
+
+        assert response.status_code == 200
+        assert response.json()["value"] == 20
+        assert response.json()["confidence"] == 0.98
+        mock_yolo.assert_awaited_once()
+        server_service.assert_not_called()
+
+
+def test_hybrid_provider_high_confidence_returns_local_result(server_service):
+    with (
+        patch(
+            "app.routes.recognition.yolo_service.recognize_dice", new_callable=AsyncMock
+        ) as mock_yolo,
+        patch("app.routes.recognition.yolo_service.session", MagicMock()),
+    ):
+        mock_yolo.return_value = RecognitionResult(
+            die_type=DieType.D6, value=6, confidence=0.92, raw_explanation="Local YOLO"
+        )
+
+        response = post({"provider": "hybrid"}, key=None)
+
+        assert response.status_code == 200
+        assert response.json()["die_type"] == "d6"
+        assert response.json()["value"] == 6
+        mock_yolo.assert_awaited_once()
+        server_service.assert_not_called()
+
+
+def test_hybrid_provider_low_confidence_falls_back_to_vision_service(server_service):
+    with (
+        patch(
+            "app.routes.recognition.yolo_service.recognize_dice", new_callable=AsyncMock
+        ) as mock_yolo,
+        patch("app.routes.recognition.yolo_service.session", MagicMock()),
+    ):
+        mock_yolo.return_value = RecognitionResult(
+            die_type=DieType.D6, value=6, confidence=0.50, raw_explanation="Baixa confiança"
+        )
+
+        response = post({"provider": "hybrid"}, key=None)
+
+        assert response.status_code == 200
+        # O resultado do server_service mock é RESULT (d20, valor 14)
+        assert response.json()["die_type"] == "d20"
+        assert response.json()["value"] == 14
+        mock_yolo.assert_awaited_once()
+        server_service.assert_awaited_once()
+
+
+def test_hybrid_provider_on_yolo_error_falls_back_to_vision_service(server_service):
+    with (
+        patch(
+            "app.routes.recognition.yolo_service.recognize_dice", new_callable=AsyncMock
+        ) as mock_yolo,
+        patch("app.routes.recognition.yolo_service.session", MagicMock()),
+    ):
+        mock_yolo.side_effect = RuntimeError("Erro no modelo local")
+
+        response = post({"provider": "hybrid"}, key=None)
+
+        assert response.status_code == 200
+        assert response.json()["value"] == 14
+        mock_yolo.assert_awaited_once()
+        server_service.assert_awaited_once()
