@@ -1,6 +1,5 @@
 import base64
 import io
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import numpy as np
@@ -126,7 +125,7 @@ async def test_recognize_dice_with_die_type_hint():
 
     # Logits com d6 (índice 4) alto e d20 (índice 40) médio
     logits = np.zeros((1, len(DICE_CLASSES)), dtype=np.float32)
-    logits[0, 4] = 5.0   # d6=1
+    logits[0, 4] = 5.0  # d6=1
     logits[0, 45] = 4.0  # d20=6
     mock_session.run.return_value = [logits]
 

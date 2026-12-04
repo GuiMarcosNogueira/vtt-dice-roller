@@ -268,4 +268,3 @@ def test_hybrid_provider_on_yolo_error_falls_back_to_vision_service(server_servi
         assert response.json()["value"] == 14
         mock_yolo.assert_awaited_once()
         server_service.assert_awaited_once()
-

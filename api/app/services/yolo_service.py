@@ -171,11 +171,11 @@ class YoloService:
 
         # Se houver hint, prioriza a melhor classe compatível com o hint
         if die_type_hint:
-            valid_indices = [
-                idx for idx, (dt, _) in DICE_CLASSES.items() if dt == die_type_hint
-            ]
+            valid_indices = [idx for idx, (dt, _) in DICE_CLASSES.items() if dt == die_type_hint]
             if valid_indices:
-                best_idx = max(valid_indices, key=lambda idx: probs[idx] if idx < len(probs) else -1)
+                best_idx = max(
+                    valid_indices, key=lambda idx: probs[idx] if idx < len(probs) else -1
+                )
                 best_prob = float(probs[best_idx]) if best_idx < len(probs) else 0.0
             else:
                 best_idx = int(np.argmax(probs))
@@ -185,7 +185,9 @@ class YoloService:
             best_prob = float(probs[best_idx])
 
         if best_idx not in DICE_CLASSES or best_prob < 0.2:
-            raise NoDieDetectedError(f"Nenhum dado detectado pelo modelo local (confiança {best_prob:.2f})")
+            raise NoDieDetectedError(
+                f"Nenhum dado detectado pelo modelo local (confiança {best_prob:.2f})"
+            )
 
         die_type, value = DICE_CLASSES[best_idx]
         if die_type == DieType.D10 and value == 0:
